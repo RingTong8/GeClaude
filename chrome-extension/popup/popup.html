@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            width: 300px;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', sans-serif;
+            background: #0f0f1a;
+            color: #eaeaf0;
+            padding: 20px;
+        }
+        .header {
+            text-align: center;
+            margin-bottom: 16px;
+        }
+        .logo {
+            font-size: 18px;
+            font-weight: 800;
+            letter-spacing: 2px;
+            background: linear-gradient(135deg, #e89032, #669df6);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .subtitle {
+            font-size: 11px;
+            color: #555570;
+            margin-top: 4px;
+        }
+        .btn-primary {
+            width: 100%;
+            padding: 12px;
+            border-radius: 10px;
+            border: none;
+            background: linear-gradient(135deg, #e89032, #669df6);
+            color: white;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: opacity 0.15s;
+            margin-bottom: 12px;
+        }
+        .btn-primary:hover { opacity: 0.9; }
+        .sep {
+            height: 1px;
+            background: rgba(255,255,255,0.06);
+            margin: 12px 0;
+        }
+        .status-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 8px 0;
+        }
+        .status-left {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+        }
+        .dot-off { background: #f87171; }
+        .dot-on { background: #4ade80; }
+        .service-name {
+            font-size: 13px;
+            font-weight: 600;
+        }
+        .claude-color { color: #e89032; }
+        .gemini-color { color: #669df6; }
+        .status-text {
+            font-size: 11px;
+            color: #555570;
+        }
+        .btn-sm {
+            padding: 4px 12px;
+            border-radius: 6px;
+            border: 1px solid rgba(255,255,255,0.06);
+            background: transparent;
+            color: #8888a0;
+            cursor: pointer;
+            font-size: 11px;
+            transition: all 0.15s;
+        }
+        .btn-sm:hover {
+            background: #22223a;
+            color: #eaeaf0;
+        }
+        .hint {
+            font-size: 11px;
+            color: #555570;
+            text-align: center;
+            margin-top: 12px;
+            line-height: 1.5;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <div class="logo">GECLAUDE</div>
+        <div class="subtitle">Claude & Gemini 双栏对比聊天</div>
+    </div>
+
+    <button class="btn-primary" id="openChatBtn">打开聊天界面</button>
+
+    <div class="sep"></div>
+
+    <div class="status-row">
+        <div class="status-left">
+            <span class="dot dot-off" id="claudeDot"></span>
+            <span class="service-name claude-color">Claude</span>
+            <span class="status-text" id="claudeLabel">检测中...</span>
+        </div>
+        <button class="btn-sm" id="openClaudeBtn">打开</button>
+    </div>
+
+    <div class="status-row">
+        <div class="status-left">
+            <span class="dot dot-off" id="geminiDot"></span>
+            <span class="service-name gemini-color">Gemini</span>
+            <span class="status-text" id="geminiLabel">检测中...</span>
+        </div>
+        <button class="btn-sm" id="openGeminiBtn">打开</button>
+    </div>
+
+    <div class="hint">
+        先打开 Claude 和 Gemini 页面并登录<br>
+        然后点击"打开聊天界面"开始对比聊天
+    </div>
+
+    <script src="popup.js"></script>
+</body>
+</html>

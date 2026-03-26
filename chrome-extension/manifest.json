@@ -1,16 +1,39 @@
 {
   "manifest_version": 3,
-  "name": "GeClaude - Claude & Gemini 并排",
-  "version": "1.0.0",
-  "description": "一键并排打开 Claude 和 Gemini，左右分屏对话",
-  "permissions": ["tabs", "windows"],
+  "name": "GeClaude",
+  "version": "2.0.0",
+  "description": "Claude & Gemini 双栏对比聊天 - 登录自己的账号即可使用",
+  "permissions": [
+    "tabs",
+    "storage",
+    "activeTab"
+  ],
+  "host_permissions": [
+    "https://claude.ai/*",
+    "https://gemini.google.com/*"
+  ],
+  "background": {
+    "service_worker": "background/service-worker.js"
+  },
   "action": {
-    "default_popup": "popup.html",
+    "default_popup": "popup/popup.html",
     "default_icon": {
       "48": "icon48.png",
       "128": "icon128.png"
     }
   },
+  "content_scripts": [
+    {
+      "matches": ["https://claude.ai/*"],
+      "js": ["content-scripts/claude.js"],
+      "run_at": "document_idle"
+    },
+    {
+      "matches": ["https://gemini.google.com/*"],
+      "js": ["content-scripts/gemini.js"],
+      "run_at": "document_idle"
+    }
+  ],
   "icons": {
     "48": "icon48.png",
     "128": "icon128.png"
