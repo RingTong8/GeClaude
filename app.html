@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <title>GeClaude</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: #1a1a2e;
+            color: #e0e0e0;
+            height: 44px;
+            overflow: hidden;
+            -webkit-app-region: drag;
+        }
+
+        .toolbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            height: 44px;
+            padding: 0 16px;
+            background: #16213e;
+            border-bottom: 1px solid #2a2a4a;
+        }
+
+        .toolbar h1 {
+            font-size: 16px;
+            font-weight: 600;
+            background: linear-gradient(135deg, #d97706, #4285f4);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            -webkit-app-region: drag;
+        }
+
+        .toolbar-section {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            -webkit-app-region: no-drag;
+        }
+
+        .label {
+            font-size: 12px;
+            font-weight: 600;
+            padding: 2px 8px;
+            border-radius: 4px;
+        }
+
+        .label-claude {
+            color: #d97706;
+            background: rgba(217, 119, 6, 0.15);
+        }
+
+        .label-gemini {
+            color: #4285f4;
+            background: rgba(66, 133, 244, 0.15);
+        }
+
+        .btn {
+            padding: 4px 10px;
+            border: 1px solid #2a2a4a;
+            border-radius: 4px;
+            background: rgba(255,255,255,0.05);
+            color: #a0a0b0;
+            cursor: pointer;
+            font-size: 12px;
+            transition: all 0.15s;
+            -webkit-app-region: no-drag;
+        }
+
+        .btn:hover {
+            background: rgba(255,255,255,0.1);
+            color: #e0e0e0;
+        }
+
+        .sep {
+            width: 1px;
+            height: 20px;
+            background: #2a2a4a;
+            margin: 0 4px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="toolbar">
+    <h1>GeClaude</h1>
+
+    <div class="toolbar-section">
+        <span class="label label-claude">Claude</span>
+        <button class="btn" onclick="geclaude.goBackClaude()" title="Claude 后退">←</button>
+        <button class="btn" onclick="geclaude.reloadClaude()" title="刷新 Claude">↻</button>
+
+        <div class="sep"></div>
+
+        <span class="label label-gemini">Gemini</span>
+        <button class="btn" onclick="geclaude.goBackGemini()" title="Gemini 后退">←</button>
+        <button class="btn" onclick="geclaude.reloadGemini()" title="刷新 Gemini">↻</button>
+
+        <div class="sep"></div>
+
+        <button class="btn" onclick="geclaude.reloadBoth()">全部刷新</button>
+    </div>
+</div>
+
+</body>
+</html>
