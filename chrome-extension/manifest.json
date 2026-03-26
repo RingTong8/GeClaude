@@ -1,0 +1,18 @@
+{
+  "manifest_version": 3,
+  "name": "GeClaude - Claude & Gemini 并排",
+  "version": "1.0.0",
+  "description": "一键并排打开 Claude 和 Gemini，左右分屏对话",
+  "permissions": ["tabs", "windows"],
+  "action": {
+    "default_popup": "popup.html",
+    "default_icon": {
+      "48": "icon48.png",
+      "128": "icon128.png"
+    }
+  },
+  "icons": {
+    "48": "icon48.png",
+    "128": "icon128.png"
+  }
+}
