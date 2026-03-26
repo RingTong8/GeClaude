@@ -1,23 +1,23 @@
 * { margin: 0; padding: 0; box-sizing: border-box; }
 
 :root {
-    --claude-color: #e89032;
-    --gemini-color: #669df6;
-    --bg-base: #0f0f1a;
-    --bg-panel: #151525;
-    --bg-surface: #1c1c32;
-    --bg-input: #1a1a30;
-    --bg-hover: #22223a;
-    --bg-msg-user: #1e1e38;
-    --bg-msg-ai: #14142a;
-    --border: rgba(255, 255, 255, 0.06);
-    --border-active: rgba(255, 255, 255, 0.15);
-    --text: #eaeaf0;
-    --text2: #8888a0;
-    --text3: #555570;
-    --green: #4ade80;
-    --yellow: #facc15;
-    --red: #f87171;
+    --claude-color: #d97706;
+    --gemini-color: #4285f4;
+    --bg-base: #f5f5f5;
+    --bg-panel: #ffffff;
+    --bg-surface: #f0f0f0;
+    --bg-input: #ffffff;
+    --bg-hover: #f0f0f5;
+    --bg-msg-user: #e8f0fe;
+    --bg-msg-ai: #ffffff;
+    --border: #e5e5e5;
+    --border-active: #c0c0c0;
+    --text: #1a1a1a;
+    --text2: #666666;
+    --text3: #999999;
+    --green: #22c55e;
+    --yellow: #eab308;
+    --red: #ef4444;
 }
 
 body {
@@ -42,6 +42,7 @@ body {
     background: var(--bg-panel);
     border-bottom: 1px solid var(--border);
     flex-shrink: 0;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.04);
 }
 
 .toolbar-left {
@@ -105,7 +106,7 @@ body {
     padding: 3px 10px;
     border-radius: 6px;
     border: 1px solid var(--border);
-    background: transparent;
+    background: var(--bg-panel);
     color: var(--text2);
     cursor: pointer;
     font-size: 11px;
@@ -133,7 +134,7 @@ body {
     height: 32px;
     border-radius: 8px;
     border: 1px solid var(--border);
-    background: transparent;
+    background: var(--bg-panel);
     color: var(--text2);
     cursor: pointer;
     display: flex;
@@ -158,6 +159,7 @@ body {
     display: flex;
     flex-direction: column;
     min-width: 0;
+    background: var(--bg-base);
 }
 
 .panel-header {
@@ -219,7 +221,7 @@ body {
     text-align: center;
 }
 .welcome-msg a {
-    color: var(--text2);
+    color: var(--claude-color);
     text-decoration: underline;
 }
 
@@ -228,31 +230,33 @@ body {
     padding: 12px 16px;
     border-radius: 12px;
     font-size: 14px;
-    line-height: 1.6;
+    line-height: 1.7;
     word-break: break-word;
     white-space: pre-wrap;
 }
 
 .msg-user {
     background: var(--bg-msg-user);
-    border: 1px solid var(--border);
+    border: 1px solid #d0dfff;
     align-self: flex-end;
     max-width: 85%;
+    color: #1a3a6b;
 }
 
 .msg-ai {
     background: var(--bg-msg-ai);
     border: 1px solid var(--border);
     max-width: 95%;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.04);
 }
 
 .msg-ai.streaming {
-    border-color: rgba(255, 255, 255, 0.1);
+    border-color: var(--border-active);
 }
 
 .msg-error {
-    background: rgba(248, 113, 113, 0.1);
-    border: 1px solid rgba(248, 113, 113, 0.2);
+    background: #fef2f2;
+    border: 1px solid #fecaca;
     color: var(--red);
     font-size: 13px;
 }
@@ -268,8 +272,9 @@ body {
 .input-area {
     background: var(--bg-panel);
     border-top: 1px solid var(--border);
-    padding: 10px 24px 12px;
+    padding: 12px 24px 14px;
     flex-shrink: 0;
+    box-shadow: 0 -1px 3px rgba(0,0,0,0.04);
 }
 
 .target-selector {
@@ -279,16 +284,16 @@ body {
 }
 
 .target-btn {
-    padding: 4px 12px;
+    padding: 5px 14px;
     border-radius: 8px;
     border: 1px solid var(--border);
-    background: transparent;
+    background: var(--bg-panel);
     color: var(--text3);
     cursor: pointer;
     font-size: 12px;
     display: flex;
     align-items: center;
-    gap: 4px;
+    gap: 5px;
     transition: all 0.15s;
 }
 .target-btn:hover {
@@ -296,9 +301,9 @@ body {
     color: var(--text2);
 }
 .target-btn.active {
-    background: var(--bg-surface);
+    background: var(--bg-msg-user);
     color: var(--text);
-    border-color: var(--border-active);
+    border-color: #a8c4f0;
 }
 
 .claude-dot-sm, .gemini-dot-sm {
@@ -317,11 +322,13 @@ body {
     background: var(--bg-input);
     border: 1px solid var(--border);
     border-radius: 14px;
-    padding: 8px 8px 8px 20px;
+    padding: 10px 10px 10px 20px;
     transition: border-color 0.2s;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.06);
 }
 .input-box:focus-within {
     border-color: var(--border-active);
+    box-shadow: 0 1px 6px rgba(0,0,0,0.1);
 }
 
 .input-box textarea {
@@ -333,18 +340,18 @@ body {
     font-family: inherit;
     resize: none;
     outline: none;
-    min-height: 24px;
-    max-height: 120px;
+    min-height: 48px;
+    max-height: 140px;
     line-height: 24px;
-    padding: 0;
+    padding: 4px 0;
 }
 .input-box textarea::placeholder {
     color: var(--text3);
 }
 
 .send-btn {
-    width: 40px;
-    height: 40px;
+    width: 42px;
+    height: 42px;
     border-radius: 12px;
     border: none;
     background: linear-gradient(135deg, var(--claude-color), var(--gemini-color));

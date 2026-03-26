@@ -6,81 +6,89 @@ const SERVICE = 'claude';
 
 // ========== 选择器配置 ==========
 const SELECTORS = {
+  // Claude 的输入框 - ProseMirror 编辑器优先
   editor: [
-    '[contenteditable="true"]',
-    '.ProseMirror',
+    '.ProseMirror[contenteditable="true"]',
+    'fieldset [contenteditable="true"]',
+    'div[enterkeyhint="enter"][contenteditable="true"]',
+    '[contenteditable="true"][data-placeholder]',
     'textarea'
   ],
   sendButton: [
     'button[aria-label="Send Message"]',
     'button[aria-label="Send message"]',
+    'button[aria-label="发送消息"]',
     '[data-testid="send-button"]',
-    'button[aria-label="发送消息"]'
+    'fieldset button[type="button"]:not([disabled])'
   ],
-  // 对话容器中的 assistant 消息
+  // Claude 的响应消息 - 多种可能的选择器
   responseContainer: [
     '[data-testid="chat-message-content"]',
     '.font-claude-message',
-    '[class*="agent-turn"]',
-    '[class*="response"]'
+    '[class*="prose"]',
+    '.grid-cols-1 .min-h-\\[20px\\]',
+    // 通用降级：查找 assistant 消息块
+    '[data-is-streaming] .markdown',
+    '.markdown'
   ],
-  // 判断是否在流式输出
   streamingIndicator: [
     '[data-is-streaming="true"]',
-    '.is-streaming',
-    '[class*="streaming"]'
+    '.result-streaming',
+    'button[aria-label="Stop Response"]',
+    'button[aria-label="Stop response"]',
+    'button[aria-label="停止回复"]'
   ],
-  // 登录状态检测
   loginIndicator: [
-    '[contenteditable="true"]',
-    '.ProseMirror',
-    'textarea[placeholder]'
+    '.ProseMirror[contenteditable="true"]',
+    'fieldset [contenteditable="true"]',
+    'div[enterkeyhint="enter"][contenteditable="true"]'
   ]
 };
 
 // ========== 工具函数 ==========
 function queryFirst(selectorList) {
   for (const sel of selectorList) {
-    const el = document.querySelector(sel);
-    if (el) return el;
+    try {
+      const el = document.querySelector(sel);
+      if (el) return el;
+    } catch { /* invalid selector, skip */ }
   }
   return null;
 }
 
 function queryAll(selectorList) {
   const results = [];
+  const seen = new Set();
   for (const sel of selectorList) {
-    results.push(...document.querySelectorAll(sel));
+    try {
+      for (const el of document.querySelectorAll(sel)) {
+        if (!seen.has(el)) {
+          seen.add(el);
+          results.push(el);
+        }
+      }
+    } catch { /* skip */ }
   }
   return results;
 }
 
-function debounce(fn, ms) {
-  let timer;
-  return (...args) => {
-    clearTimeout(timer);
-    timer = setTimeout(() => fn(...args), ms);
-  };
-}
-
 // ========== 登录检测 ==========
 function checkLogin() {
-  // 如果能找到编辑器，说明已登录
-  const editor = queryFirst(SELECTORS.loginIndicator);
-  return !!editor;
+  return !!queryFirst(SELECTORS.loginIndicator);
 }
 
-// 定期检查登录状态并上报
 let lastLoginState = null;
 function reportLoginStatus() {
   const loggedIn = checkLogin();
   if (loggedIn !== lastLoginState) {
     lastLoginState = loggedIn;
-    chrome.runtime.sendMessage({
-      type: 'LOGIN_STATUS_UPDATE',
-      service: SERVICE,
-      loggedIn
-    });
+    try {
+      chrome.runtime.sendMessage({
+        type: 'LOGIN_STATUS_UPDATE',
+        service: SERVICE,
+        loggedIn
+      });
+    } catch { /* extension context invalidated */ }
   }
 }
 
@@ -98,6 +106,7 @@ async function injectMessage(text) {
   }
 
   editor.focus();
+  await new Promise(r => setTimeout(r, 100));
 
   // 清空并输入文本
   if (editor.tagName === 'TEXTAREA') {
@@ -106,22 +115,33 @@ async function injectMessage(text) {
     editor.dispatchEvent(new Event('input', { bubbles: true }));
   } else {
     // contenteditable (ProseMirror)
+    // 先清空
+    const p = editor.querySelector('p');
+    if (p && p.getAttribute('data-placeholder')) {
+      // 空的 ProseMirror，有 placeholder
+      p.textContent = '';
+    }
     editor.focus();
     document.execCommand('selectAll', false, null);
     document.execCommand('insertText', false, text);
   }
 
-  // 等待一下再点击发送
-  await new Promise(r => setTimeout(r, 300));
+  // 等待框架响应输入事件
+  await new Promise(r => setTimeout(r, 400));
 
   // 点击发送按钮
   let sendBtn = queryFirst(SELECTORS.sendButton);
 
-  // 降级查找
+  // 降级：扫描所有按钮找带 send 相关属性的
   if (!sendBtn) {
     sendBtn = [...document.querySelectorAll('button')].find(b => {
+      if (b.disabled) return false;
       const label = (b.getAttribute('aria-label') || '').toLowerCase();
-      return label.includes('send') && !b.disabled;
+      if (label.includes('send')) return true;
+      // Claude 的发送按钮通常在 fieldset 内，有 SVG 图标
+      const svg = b.querySelector('svg');
+      if (svg && b.closest('fieldset')) return true;
+      return false;
     });
   }
 
@@ -132,7 +152,6 @@ async function injectMessage(text) {
       service: SERVICE,
       success: true
     });
-    // 开始监听响应
     startResponseObserver();
   } else {
     // 降级：模拟 Enter 键
@@ -149,18 +168,18 @@ async function injectMessage(text) {
 }
 
 // ========== 响应提取 ==========
-let responseObserver = null;
 let lastResponseText = '';
 let responseCheckTimer = null;
+let preInjectionMessageCount = 0;
 
 function getLatestResponse() {
-  // 获取所有可能的响应元素，取最后一个
-  const elements = queryAll(SELECTORS.responseContainer);
-  if (elements.length === 0) return '';
+  // 尝试获取所有响应块
+  const allMessages = queryAll(SELECTORS.responseContainer);
+  if (allMessages.length === 0) return '';
 
-  // 取最后一个元素的文本内容
-  const lastEl = elements[elements.length - 1];
-  return lastEl.innerText || lastEl.textContent || '';
+  // 取最后一个响应元素
+  const lastEl = allMessages[allMessages.length - 1];
+  return (lastEl.innerText || lastEl.textContent || '').trim();
 }
 
 function isStreaming() {
@@ -171,47 +190,62 @@ function startResponseObserver() {
   stopResponseObserver();
   lastResponseText = '';
 
+  // 记录当前消息数量，等新消息出现再开始提取
+  preInjectionMessageCount = queryAll(SELECTORS.responseContainer).length;
+
   let noChangeCount = 0;
-  const maxNoChange = 5; // 2.5秒无变化视为完成
+  const maxNoChange = 6; // 3秒无变化视为完成
 
   responseCheckTimer = setInterval(() => {
     const text = getLatestResponse();
     const streaming = isStreaming();
+    const currentCount = queryAll(SELECTORS.responseContainer).length;
 
-    if (text !== lastResponseText) {
+    // 等到有新响应出现
+    if (currentCount <= preInjectionMessageCount && !streaming) {
+      return; // 还没开始输出
+    }
+
+    if (text && text !== lastResponseText) {
       lastResponseText = text;
       noChangeCount = 0;
-      chrome.runtime.sendMessage({
-        type: 'RESPONSE_CHUNK',
-        service: SERVICE,
-        text,
-        done: false
-      });
-    } else {
+      try {
+        chrome.runtime.sendMessage({
+          type: 'RESPONSE_CHUNK',
+          service: SERVICE,
+          text,
+          done: false
+        });
+      } catch { stopResponseObserver(); }
+    } else if (text) {
       noChangeCount++;
     }
 
-    // 流式结束判定：不在流式状态且内容不再变化
-    if (!streaming && noChangeCount >= maxNoChange && text.length > 0) {
-      chrome.runtime.sendMessage({
-        type: 'RESPONSE_COMPLETE',
-        service: SERVICE,
-        text
-      });
-      stopResponseObserver();
-    }
-  }, 500);
-
-  // 安全超时：最多监听5分钟
-  setTimeout(() => {
-    if (responseCheckTimer) {
-      const text = getLatestResponse();
-      if (text) {
+    // 流式结束判定
+    if (!streaming && noChangeCount >= maxNoChange && text && text.length > 0) {
+      try {
         chrome.runtime.sendMessage({
           type: 'RESPONSE_COMPLETE',
           service: SERVICE,
           text
         });
+      } catch { /* ignore */ }
+      stopResponseObserver();
+    }
+  }, 500);
+
+  // 安全超时：最多5分钟
+  setTimeout(() => {
+    if (responseCheckTimer) {
+      const text = getLatestResponse();
+      if (text) {
+        try {
+          chrome.runtime.sendMessage({
+            type: 'RESPONSE_COMPLETE',
+            service: SERVICE,
+            text
+          });
+        } catch { /* ignore */ }
       }
       stopResponseObserver();
     }
@@ -243,26 +277,24 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
 
 // ========== 初始化 ==========
 function init() {
-  // 等待页面加载完成后检测登录状态
   const waitForReady = setInterval(() => {
     const loggedIn = checkLogin();
-    // 即使未登录也要上报状态，让 UI 知道页面已打开
-    chrome.runtime.sendMessage({
-      type: 'CONTENT_READY',
-      service: SERVICE,
-      loggedIn
-    });
+    try {
+      chrome.runtime.sendMessage({
+        type: 'CONTENT_READY',
+        service: SERVICE,
+        loggedIn
+      });
+    } catch {
+      clearInterval(waitForReady);
+      return;
+    }
     if (loggedIn) {
       clearInterval(waitForReady);
     }
   }, 2000);
 
-  // 10秒后停止等待，上报当前状态
-  setTimeout(() => {
-    clearInterval(waitForReady);
-  }, 10000);
-
-  // 持续监测登录状态变化（SPA 页面可能动态切换）
+  setTimeout(() => clearInterval(waitForReady), 10000);
   setInterval(reportLoginStatus, 5000);
 }
 
