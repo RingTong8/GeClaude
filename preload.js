@@ -1,12 +1,16 @@
 const { contextBridge, ipcRenderer } = require('electron');
 
-contextBridge.exposeInMainWorld('geclaude', {
-    reloadClaude: () => ipcRenderer.send('reload-claude'),
-    reloadGemini: () => ipcRenderer.send('reload-gemini'),
-    reloadBoth: () => ipcRenderer.send('reload-both'),
-    navigateClaude: (url) => ipcRenderer.send('navigate-claude', url),
-    navigateGemini: (url) => ipcRenderer.send('navigate-gemini', url),
-    goBackClaude: () => ipcRenderer.send('go-back-claude'),
-    goBackGemini: () => ipcRenderer.send('go-back-gemini'),
-    setSplit: (ratio) => ipcRenderer.send('set-split', ratio)
+contextBridge.exposeInMainWorld('api', {
+    streamClaude: (opts) => ipcRenderer.send('stream-claude', opts),
+    streamGemini: (opts) => ipcRenderer.send('stream-gemini', opts),
+
+    onClaudeChunk: (cb) => ipcRenderer.on('claude-chunk', (_, text) => cb(text)),
+    onClaudeDone: (cb) => ipcRenderer.on('claude-done', () => cb()),
+    onClaudeError: (cb) => ipcRenderer.on('claude-error', (_, msg) => cb(msg)),
+
+    onGeminiChunk: (cb) => ipcRenderer.on('gemini-chunk', (_, text) => cb(text)),
+    onGeminiDone: (cb) => ipcRenderer.on('gemini-done', () => cb()),
+    onGeminiError: (cb) => ipcRenderer.on('gemini-error', (_, msg) => cb(msg)),
+
+    removeAllListeners: (channel) => ipcRenderer.removeAllListeners(channel)
 });

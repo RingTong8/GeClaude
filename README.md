@@ -1,64 +1,38 @@
 # GeClaude
 
-Claude & Gemini 双栏并排对话工具。左边 Claude，右边 Gemini，同时使用两个 AI。
+Claude & Gemini 双栏 AI 对比聊天工具。输入一个问题，同时获取两个 AI 的回答，左右对比。
 
-## 桌面客户端（推荐）
+## 功能
 
-使用 Electron，可以完整嵌入 claude.ai 和 gemini.google.com，无任何限制。
+- 一个输入框，同时发送给 Claude 和 Gemini
+- 左右并排展示两个 AI 的回答
+- 流式输出，实时看到回答生成
+- Markdown 渲染（代码高亮、表格、列表等）
+- 支持多轮对话
+- 可选择不同模型（Sonnet/Opus/Haiku, Flash/Pro）
 
-### 准备
+## 安装运行
 
-- 安装 [Node.js](https://nodejs.org/)（v18 或更高版本）
-
-### 运行
+需要 [Node.js](https://nodejs.org/) v18+
 
 ```bash
+git clone https://github.com/RingTong8/GeClaude.git
+cd GeClaude
 npm install
 npm start
 ```
 
-### 功能
+## 配置
 
-- 左右并排显示 Claude 和 Gemini
-- 各自独立的会话和登录状态
-- 工具栏刷新、后退按钮
-- 可拖拽调整窗口大小
+首次启动会自动弹出设置窗口，填入：
 
-## Chrome 插件（推荐）
+- **Claude API Key**：从 [console.anthropic.com](https://console.anthropic.com/) 获取
+- **Gemini API Key**：从 [aistudio.google.com](https://aistudio.google.com/apikey) 获取
 
-最简单的方案，无需安装任何依赖。
+Key 仅保存在本地，不上传任何服务器。
 
-### 安装步骤
+## Chrome 插件
 
-1. 打开 Chrome，地址栏输入 `chrome://extensions/`
-2. 右上角开启「开发者模式」
-3. 点击「加载已解压的扩展程序」
-4. 选择项目中的 `chrome-extension` 文件夹
-5. 点击插件图标，选择「左右分屏打开」
+`chrome-extension` 文件夹包含一个简单的 Chrome 插件，一键并排打开两个 AI 网站。
 
-### 功能
-
-- 一键左右分屏：左边 Claude，右边 Gemini
-- 也可以单独打开 Claude 或 Gemini
-- 零配置，无需 API Key
-
-## 桌面客户端
-
-使用 Electron，可以完整嵌入两个网站到同一个窗口内。
-
-### 准备
-
-- 安装 [Node.js](https://nodejs.org/)（v18 或更高版本）
-
-### 运行
-
-```bash
-npm install
-npm start
-```
-
-## 网页版
-
-直接用浏览器打开 `index.html` 即可。
-
-> 注意：claude.ai 和 gemini.google.com 可能会阻止 iframe 嵌入，网页版提供了"并排打开窗口"按钮作为备选方案。
+安装：Chrome → `chrome://extensions/` → 开发者模式 → 加载已解压的扩展程序 → 选择 `chrome-extension` 文件夹

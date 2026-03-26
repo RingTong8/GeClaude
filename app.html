@@ -6,104 +6,1020 @@
     <style>
         * { margin: 0; padding: 0; box-sizing: border-box; }
 
-        body {
-            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-            background: #1a1a2e;
-            color: #e0e0e0;
-            height: 44px;
-            overflow: hidden;
-            -webkit-app-region: drag;
+        :root {
+            --claude-color: #e89032;
+            --claude-bg: rgba(232, 144, 50, 0.08);
+            --gemini-color: #669df6;
+            --gemini-bg: rgba(102, 157, 246, 0.08);
+            --bg-base: #0f0f1a;
+            --bg-panel: #151525;
+            --bg-surface: #1c1c32;
+            --bg-input: #1a1a30;
+            --bg-hover: #22223a;
+            --border: rgba(255, 255, 255, 0.06);
+            --border-active: rgba(255, 255, 255, 0.12);
+            --text-primary: #eaeaf0;
+            --text-secondary: #8888a0;
+            --text-muted: #555570;
+            --user-bg: linear-gradient(135deg, rgba(232, 144, 50, 0.12), rgba(102, 157, 246, 0.12));
+            --radius: 12px;
+            --radius-sm: 8px;
         }
 
-        .toolbar {
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC',
+                         'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
+            background: var(--bg-base);
+            color: var(--text-primary);
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* ===== Title Bar ===== */
+        .titlebar {
+            height: 52px;
             display: flex;
             align-items: center;
-            justify-content: space-between;
-            height: 44px;
-            padding: 0 16px;
-            background: #16213e;
-            border-bottom: 1px solid #2a2a4a;
+            justify-content: center;
+            -webkit-app-region: drag;
+            flex-shrink: 0;
+            position: relative;
+            background: var(--bg-panel);
+            border-bottom: 1px solid var(--border);
         }
 
-        .toolbar h1 {
-            font-size: 16px;
-            font-weight: 600;
-            background: linear-gradient(135deg, #d97706, #4285f4);
+        .titlebar h1 {
+            font-size: 15px;
+            font-weight: 700;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            background: linear-gradient(135deg, var(--claude-color), var(--gemini-color));
             -webkit-background-clip: text;
             -webkit-text-fill-color: transparent;
-            -webkit-app-region: drag;
         }
 
-        .toolbar-section {
+        .titlebar-actions {
+            position: absolute;
+            right: 16px;
             display: flex;
-            align-items: center;
             gap: 6px;
             -webkit-app-region: no-drag;
         }
 
-        .label {
+        .icon-btn {
+            width: 32px;
+            height: 32px;
+            border-radius: var(--radius-sm);
+            border: 1px solid var(--border);
+            background: transparent;
+            color: var(--text-secondary);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+            transition: all 0.15s;
+        }
+
+        .icon-btn:hover {
+            background: var(--bg-hover);
+            color: var(--text-primary);
+            border-color: var(--border-active);
+        }
+
+        /* ===== Chat Container ===== */
+        .chat-container {
+            flex: 1;
+            overflow-y: auto;
+            padding: 24px 32px;
+            display: flex;
+            flex-direction: column;
+            gap: 24px;
+        }
+
+        .chat-container::-webkit-scrollbar { width: 6px; }
+        .chat-container::-webkit-scrollbar-thumb {
+            background: var(--border-active);
+            border-radius: 3px;
+        }
+        .chat-container::-webkit-scrollbar-track { background: transparent; }
+
+        /* Welcome Screen */
+        .welcome {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 16px;
+        }
+
+        .welcome-logo {
+            font-size: 40px;
+            font-weight: 800;
+            letter-spacing: 4px;
+            background: linear-gradient(135deg, var(--claude-color), var(--gemini-color));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .welcome p {
+            color: var(--text-secondary);
+            font-size: 15px;
+            text-align: center;
+            line-height: 1.6;
+        }
+
+        .welcome .tips {
+            display: flex;
+            gap: 12px;
+            margin-top: 12px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .tip-card {
+            padding: 12px 18px;
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            background: var(--bg-surface);
+            color: var(--text-secondary);
+            font-size: 13px;
+            cursor: pointer;
+            transition: all 0.2s;
+            max-width: 220px;
+            text-align: center;
+        }
+
+        .tip-card:hover {
+            border-color: var(--border-active);
+            background: var(--bg-hover);
+            color: var(--text-primary);
+        }
+
+        /* ===== Message Block ===== */
+        .msg-block {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        /* User Question */
+        .msg-user {
+            background: var(--user-bg);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 16px 20px;
+            font-size: 15px;
+            line-height: 1.7;
+            white-space: pre-wrap;
+            position: relative;
+        }
+
+        .msg-user-label {
+            font-size: 11px;
+            font-weight: 600;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 6px;
+        }
+
+        /* Response Panels */
+        .response-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+        }
+
+        .response-panel {
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            background: var(--bg-panel);
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            min-height: 120px;
+        }
+
+        .response-panel.streaming {
+            border-color: var(--border-active);
+        }
+
+        .panel-tab {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 16px;
+            border-bottom: 1px solid var(--border);
+            flex-shrink: 0;
+        }
+
+        .panel-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+        }
+
+        .panel-claude .panel-dot { background: var(--claude-color); }
+        .panel-gemini .panel-dot { background: var(--gemini-color); }
+
+        .panel-tab span {
             font-size: 12px;
             font-weight: 600;
-            padding: 2px 8px;
+            letter-spacing: 0.5px;
+        }
+
+        .panel-claude .panel-tab span { color: var(--claude-color); }
+        .panel-gemini .panel-tab span { color: var(--gemini-color); }
+
+        .panel-tab .model-name {
+            font-weight: 400;
+            color: var(--text-muted);
+            font-size: 11px;
+            margin-left: auto;
+        }
+
+        .panel-tab .status {
+            margin-left: auto;
+            font-size: 11px;
+            color: var(--text-muted);
+        }
+
+        .panel-tab .status.streaming {
+            color: #4ade80;
+        }
+
+        .response-body {
+            padding: 16px;
+            font-size: 14px;
+            line-height: 1.8;
+            overflow-x: auto;
+            flex: 1;
+        }
+
+        .response-body.error {
+            color: #f87171;
+        }
+
+        /* Typing indicator */
+        .typing {
+            color: var(--text-muted);
+            font-size: 14px;
+        }
+
+        .typing::after {
+            content: '';
+            animation: dots 1.5s infinite;
+        }
+
+        @keyframes dots {
+            0%, 20% { content: ''; }
+            40% { content: '.'; }
+            60% { content: '..'; }
+            80%, 100% { content: '...'; }
+        }
+
+        /* Markdown Styles */
+        .response-body p { margin-bottom: 10px; }
+        .response-body p:last-child { margin-bottom: 0; }
+
+        .response-body strong { color: var(--text-primary); font-weight: 600; }
+
+        .response-body code {
+            background: rgba(255, 255, 255, 0.06);
+            padding: 2px 6px;
             border-radius: 4px;
+            font-family: 'SF Mono', 'Fira Code', 'Cascadia Code', monospace;
+            font-size: 13px;
         }
 
-        .label-claude {
-            color: #d97706;
-            background: rgba(217, 119, 6, 0.15);
+        .response-body pre {
+            background: rgba(0, 0, 0, 0.3);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-sm);
+            padding: 14px;
+            margin: 10px 0;
+            overflow-x: auto;
+            position: relative;
         }
 
-        .label-gemini {
-            color: #4285f4;
-            background: rgba(66, 133, 244, 0.15);
+        .response-body pre code {
+            background: none;
+            padding: 0;
+            font-size: 13px;
+            line-height: 1.5;
         }
 
-        .btn {
-            padding: 4px 10px;
-            border: 1px solid #2a2a4a;
-            border-radius: 4px;
-            background: rgba(255,255,255,0.05);
-            color: #a0a0b0;
+        .response-body ul, .response-body ol {
+            padding-left: 20px;
+            margin: 8px 0;
+        }
+
+        .response-body li { margin: 4px 0; }
+
+        .response-body blockquote {
+            border-left: 3px solid var(--border-active);
+            padding-left: 14px;
+            color: var(--text-secondary);
+            margin: 8px 0;
+        }
+
+        .response-body h1, .response-body h2, .response-body h3 {
+            margin: 16px 0 8px;
+            font-weight: 600;
+        }
+        .response-body h1 { font-size: 18px; }
+        .response-body h2 { font-size: 16px; }
+        .response-body h3 { font-size: 15px; }
+
+        .response-body hr {
+            border: none;
+            border-top: 1px solid var(--border);
+            margin: 12px 0;
+        }
+
+        .response-body table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 10px 0;
+            font-size: 13px;
+        }
+
+        .response-body th, .response-body td {
+            border: 1px solid var(--border);
+            padding: 8px 12px;
+            text-align: left;
+        }
+
+        .response-body th {
+            background: var(--bg-surface);
+            font-weight: 600;
+        }
+
+        /* ===== Input Area ===== */
+        .input-area {
+            padding: 16px 32px 24px;
+            background: var(--bg-panel);
+            border-top: 1px solid var(--border);
+            flex-shrink: 0;
+        }
+
+        .input-box {
+            display: flex;
+            align-items: flex-end;
+            gap: 12px;
+            background: var(--bg-input);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 10px 12px 10px 20px;
+            transition: border-color 0.2s;
+        }
+
+        .input-box:focus-within {
+            border-color: var(--border-active);
+        }
+
+        .input-box textarea {
+            flex: 1;
+            border: none;
+            background: transparent;
+            color: var(--text-primary);
+            font-size: 15px;
+            font-family: inherit;
+            resize: none;
+            outline: none;
+            max-height: 160px;
+            min-height: 24px;
+            line-height: 1.5;
+            padding: 4px 0;
+        }
+
+        .input-box textarea::placeholder {
+            color: var(--text-muted);
+        }
+
+        .send-btn {
+            width: 40px;
+            height: 40px;
+            border-radius: 12px;
+            border: none;
+            background: linear-gradient(135deg, var(--claude-color), var(--gemini-color));
+            color: white;
             cursor: pointer;
-            font-size: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            flex-shrink: 0;
+            transition: opacity 0.15s, transform 0.15s;
+        }
+
+        .send-btn:hover { opacity: 0.9; transform: scale(1.05); }
+        .send-btn:disabled { opacity: 0.3; cursor: not-allowed; transform: none; }
+
+        .input-footer {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-top: 8px;
+            padding: 0 8px;
+        }
+
+        .model-tags {
+            display: flex;
+            gap: 8px;
+        }
+
+        .model-tag {
+            font-size: 11px;
+            padding: 3px 10px;
+            border-radius: 20px;
+            font-weight: 500;
+        }
+
+        .model-tag.claude {
+            background: var(--claude-bg);
+            color: var(--claude-color);
+        }
+
+        .model-tag.gemini {
+            background: var(--gemini-bg);
+            color: var(--gemini-color);
+        }
+
+        .shortcut-hint {
+            font-size: 11px;
+            color: var(--text-muted);
+        }
+
+        /* ===== Settings Modal ===== */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.7);
+            backdrop-filter: blur(4px);
+            z-index: 100;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-overlay.active { display: flex; }
+
+        .modal {
+            background: var(--bg-panel);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 32px;
+            width: 500px;
+            max-width: 90vw;
+        }
+
+        .modal h2 {
+            font-size: 18px;
+            font-weight: 700;
+            margin-bottom: 24px;
+            background: linear-gradient(135deg, var(--claude-color), var(--gemini-color));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--text-secondary);
+            margin-bottom: 8px;
+        }
+
+        .form-group label .dot {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+        }
+
+        .form-group input, .form-group select {
+            width: 100%;
+            padding: 10px 14px;
+            border: 1px solid var(--border);
+            border-radius: var(--radius-sm);
+            background: var(--bg-input);
+            color: var(--text-primary);
+            font-size: 14px;
+            font-family: inherit;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+
+        .form-group input:focus, .form-group select:focus {
+            border-color: var(--border-active);
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+        }
+
+        .modal-footer {
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+            margin-top: 28px;
+        }
+
+        .modal-btn {
+            padding: 10px 24px;
+            border-radius: var(--radius-sm);
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
             transition: all 0.15s;
-            -webkit-app-region: no-drag;
         }
 
-        .btn:hover {
-            background: rgba(255,255,255,0.1);
-            color: #e0e0e0;
+        .modal-btn-cancel {
+            border: 1px solid var(--border);
+            background: transparent;
+            color: var(--text-secondary);
         }
 
-        .sep {
-            width: 1px;
-            height: 20px;
-            background: #2a2a4a;
-            margin: 0 4px;
+        .modal-btn-cancel:hover {
+            background: var(--bg-hover);
+        }
+
+        .modal-btn-save {
+            border: none;
+            background: linear-gradient(135deg, var(--claude-color), var(--gemini-color));
+            color: white;
+        }
+
+        .modal-btn-save:hover { opacity: 0.9; }
+
+        .hint {
+            font-size: 12px;
+            color: var(--text-muted);
+            margin-top: 4px;
         }
     </style>
 </head>
 <body>
 
-<div class="toolbar">
+<!-- Title Bar -->
+<div class="titlebar">
     <h1>GeClaude</h1>
-
-    <div class="toolbar-section">
-        <span class="label label-claude">Claude</span>
-        <button class="btn" onclick="geclaude.goBackClaude()" title="Claude 后退">←</button>
-        <button class="btn" onclick="geclaude.reloadClaude()" title="刷新 Claude">↻</button>
-
-        <div class="sep"></div>
-
-        <span class="label label-gemini">Gemini</span>
-        <button class="btn" onclick="geclaude.goBackGemini()" title="Gemini 后退">←</button>
-        <button class="btn" onclick="geclaude.reloadGemini()" title="刷新 Gemini">↻</button>
-
-        <div class="sep"></div>
-
-        <button class="btn" onclick="geclaude.reloadBoth()">全部刷新</button>
+    <div class="titlebar-actions">
+        <button class="icon-btn" onclick="clearChat()" title="清空对话">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M3 6h18M19 6v14a2 2 0 01-2 2H7a2 2 0 01-2-2V6m3 0V4a2 2 0 012-2h4a2 2 0 012 2v2"/>
+            </svg>
+        </button>
+        <button class="icon-btn" onclick="openSettings()" title="设置">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="12" cy="12" r="3"/><path d="M12 1v4M12 19v4M4.22 4.22l2.83 2.83M16.95 16.95l2.83 2.83M1 12h4M19 12h4M4.22 19.78l2.83-2.83M16.95 7.05l2.83-2.83"/>
+            </svg>
+        </button>
     </div>
 </div>
+
+<!-- Chat Container -->
+<div class="chat-container" id="chatContainer">
+    <div class="welcome" id="welcome">
+        <div class="welcome-logo">GeClaude</div>
+        <p>输入一个问题，同时获取 Claude 和 Gemini 的回答<br>左右对比，选择最佳答案</p>
+        <div class="tips">
+            <div class="tip-card" onclick="fillInput('用简单的语言解释量子计算的基本原理')">用简单的语言解释量子计算的基本原理</div>
+            <div class="tip-card" onclick="fillInput('写一个 Python 快速排序算法并解释时间复杂度')">写一个 Python 快排并解释复杂度</div>
+            <div class="tip-card" onclick="fillInput('对比 React 和 Vue 的优缺点')">对比 React 和 Vue 的优缺点</div>
+        </div>
+    </div>
+</div>
+
+<!-- Input Area -->
+<div class="input-area">
+    <div class="input-box">
+        <textarea id="userInput" rows="1" placeholder="输入你的问题..."
+            onkeydown="handleKey(event)" oninput="autoResize(this)"></textarea>
+        <button class="send-btn" id="sendBtn" onclick="sendMessage()">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/>
+            </svg>
+        </button>
+    </div>
+    <div class="input-footer">
+        <div class="model-tags">
+            <span class="model-tag claude" id="claudeModelTag">Claude Sonnet</span>
+            <span class="model-tag gemini" id="geminiModelTag">Gemini Flash</span>
+        </div>
+        <span class="shortcut-hint">Enter 发送 / Shift+Enter 换行</span>
+    </div>
+</div>
+
+<!-- Settings Modal -->
+<div class="modal-overlay" id="settingsModal">
+    <div class="modal">
+        <h2>API 设置</h2>
+
+        <div class="form-group">
+            <label><span class="dot" style="background:var(--claude-color)"></span>Claude API Key</label>
+            <input type="password" id="claudeApiKey" placeholder="sk-ant-..." />
+        </div>
+
+        <div class="form-group">
+            <label><span class="dot" style="background:var(--gemini-color)"></span>Gemini API Key</label>
+            <input type="password" id="geminiApiKey" placeholder="AIza..." />
+        </div>
+
+        <div class="form-row">
+            <div class="form-group">
+                <label>Claude Model</label>
+                <select id="claudeModel">
+                    <option value="claude-sonnet-4-20250514">Claude Sonnet 4</option>
+                    <option value="claude-opus-4-20250514">Claude Opus 4</option>
+                    <option value="claude-haiku-4-5-20251001">Claude Haiku 4.5</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>Gemini Model</label>
+                <select id="geminiModel">
+                    <option value="gemini-2.5-flash">Gemini 2.5 Flash</option>
+                    <option value="gemini-2.5-pro">Gemini 2.5 Pro</option>
+                    <option value="gemini-2.0-flash">Gemini 2.0 Flash</option>
+                </select>
+            </div>
+        </div>
+
+        <p class="hint">API Key 仅保存在本地，不会上传到任何服务器。</p>
+
+        <div class="modal-footer">
+            <button class="modal-btn modal-btn-cancel" onclick="closeSettings()">取消</button>
+            <button class="modal-btn modal-btn-save" onclick="saveSettings()">保存</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    // ===== State =====
+    const chatHistory = { claude: [], gemini: [] };
+    let isStreaming = false;
+
+    // ===== Settings =====
+    function loadSettings() {
+        return {
+            claudeKey: localStorage.getItem('claude_api_key') || '',
+            geminiKey: localStorage.getItem('gemini_api_key') || '',
+            claudeModel: localStorage.getItem('claude_model') || 'claude-sonnet-4-20250514',
+            geminiModel: localStorage.getItem('gemini_model') || 'gemini-2.5-flash'
+        };
+    }
+
+    function openSettings() {
+        const s = loadSettings();
+        document.getElementById('claudeApiKey').value = s.claudeKey;
+        document.getElementById('geminiApiKey').value = s.geminiKey;
+        document.getElementById('claudeModel').value = s.claudeModel;
+        document.getElementById('geminiModel').value = s.geminiModel;
+        document.getElementById('settingsModal').classList.add('active');
+    }
+
+    function closeSettings() {
+        document.getElementById('settingsModal').classList.remove('active');
+    }
+
+    function saveSettings() {
+        localStorage.setItem('claude_api_key', document.getElementById('claudeApiKey').value.trim());
+        localStorage.setItem('gemini_api_key', document.getElementById('geminiApiKey').value.trim());
+        localStorage.setItem('claude_model', document.getElementById('claudeModel').value);
+        localStorage.setItem('gemini_model', document.getElementById('geminiModel').value);
+        updateModelTags();
+        closeSettings();
+    }
+
+    function updateModelTags() {
+        const s = loadSettings();
+        const claudeNames = {
+            'claude-sonnet-4-20250514': 'Sonnet 4',
+            'claude-opus-4-20250514': 'Opus 4',
+            'claude-haiku-4-5-20251001': 'Haiku 4.5'
+        };
+        const geminiNames = {
+            'gemini-2.5-flash': '2.5 Flash',
+            'gemini-2.5-pro': '2.5 Pro',
+            'gemini-2.0-flash': '2.0 Flash'
+        };
+        document.getElementById('claudeModelTag').textContent = 'Claude ' + (claudeNames[s.claudeModel] || s.claudeModel);
+        document.getElementById('geminiModelTag').textContent = 'Gemini ' + (geminiNames[s.geminiModel] || s.geminiModel);
+    }
+
+    // ===== Input =====
+    function autoResize(el) {
+        el.style.height = 'auto';
+        el.style.height = Math.min(el.scrollHeight, 160) + 'px';
+    }
+
+    function handleKey(e) {
+        if (e.key === 'Enter' && !e.shiftKey) {
+            e.preventDefault();
+            sendMessage();
+        }
+    }
+
+    function fillInput(text) {
+        const input = document.getElementById('userInput');
+        input.value = text;
+        autoResize(input);
+        input.focus();
+    }
+
+    // ===== Markdown Renderer =====
+    function renderMarkdown(text) {
+        let html = text;
+
+        // Escape HTML
+        html = html.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+
+        // Code blocks
+        html = html.replace(/```(\w*)\n([\s\S]*?)```/g, (_, lang, code) => {
+            return `<pre><code>${code.trim()}</code></pre>`;
+        });
+
+        // Inline code
+        html = html.replace(/`([^`]+)`/g, '<code>$1</code>');
+
+        // Headers
+        html = html.replace(/^### (.+)$/gm, '<h3>$1</h3>');
+        html = html.replace(/^## (.+)$/gm, '<h2>$1</h2>');
+        html = html.replace(/^# (.+)$/gm, '<h1>$1</h1>');
+
+        // Bold & Italic
+        html = html.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
+        html = html.replace(/\*(.+?)\*/g, '<em>$1</em>');
+
+        // Blockquotes
+        html = html.replace(/^&gt; (.+)$/gm, '<blockquote>$1</blockquote>');
+
+        // Unordered lists
+        html = html.replace(/^[*-] (.+)$/gm, '<li>$1</li>');
+        html = html.replace(/((?:<li>.*<\/li>\n?)+)/g, '<ul>$1</ul>');
+
+        // Ordered lists
+        html = html.replace(/^\d+\. (.+)$/gm, '<li>$1</li>');
+
+        // Horizontal rule
+        html = html.replace(/^---$/gm, '<hr>');
+
+        // Tables
+        html = html.replace(/^\|(.+)\|$/gm, (match, content) => {
+            const cells = content.split('|').map(c => c.trim());
+            if (cells.every(c => /^[-:]+$/.test(c))) return '<!--table-sep-->';
+            return '<tr>' + cells.map(c => '<td>' + c + '</td>').join('') + '</tr>';
+        });
+        html = html.replace(/((?:<tr>.*<\/tr>\n?<!--table-sep-->\n?)+(?:<tr>.*<\/tr>\n?)+)/g, (match) => {
+            const cleaned = match.replace(/<!--table-sep-->\n?/g, '');
+            return '<table>' + cleaned.replace(/<tr>(.*?)<\/tr>/, (m, inner) => {
+                return '<tr>' + inner.replace(/<td>/g, '<th>').replace(/<\/td>/g, '</th>') + '</tr>';
+            }) + '</table>';
+        });
+
+        // Paragraphs
+        html = html.replace(/\n{2,}/g, '</p><p>');
+        html = '<p>' + html + '</p>';
+        html = html.replace(/<p>\s*(<h[123]|<pre|<ul|<ol|<blockquote|<table|<hr)/g, '$1');
+        html = html.replace(/(<\/h[123]>|<\/pre>|<\/ul>|<\/ol>|<\/blockquote>|<\/table>|<hr>)\s*<\/p>/g, '$1');
+        html = html.replace(/<p>\s*<\/p>/g, '');
+
+        return html;
+    }
+
+    // ===== Send Message =====
+    function sendMessage() {
+        if (isStreaming) return;
+
+        const input = document.getElementById('userInput');
+        const text = input.value.trim();
+        if (!text) return;
+
+        const settings = loadSettings();
+        if (!settings.claudeKey && !settings.geminiKey) {
+            openSettings();
+            return;
+        }
+
+        input.value = '';
+        input.style.height = 'auto';
+
+        // Remove welcome
+        const welcome = document.getElementById('welcome');
+        if (welcome) welcome.remove();
+
+        // Create message block
+        const container = document.getElementById('chatContainer');
+        const block = document.createElement('div');
+        block.className = 'msg-block';
+
+        const userMsg = document.createElement('div');
+        userMsg.className = 'msg-user';
+        userMsg.innerHTML = `<div class="msg-user-label">You</div>${escapeHtml(text)}`;
+        block.appendChild(userMsg);
+
+        const row = document.createElement('div');
+        row.className = 'response-row';
+
+        // Claude panel
+        const claudePanel = document.createElement('div');
+        claudePanel.className = 'response-panel panel-claude streaming';
+        claudePanel.innerHTML = `
+            <div class="panel-tab">
+                <span class="panel-dot"></span>
+                <span>Claude</span>
+                <span class="status streaming" id="claudeStatus_${Date.now()}">Streaming...</span>
+            </div>
+            <div class="response-body" id="claudeBody_${Date.now()}">
+                <span class="typing">Thinking</span>
+            </div>
+        `;
+
+        // Gemini panel
+        const geminiPanel = document.createElement('div');
+        geminiPanel.className = 'response-panel panel-gemini streaming';
+        geminiPanel.innerHTML = `
+            <div class="panel-tab">
+                <span class="panel-dot"></span>
+                <span>Gemini</span>
+                <span class="status streaming" id="geminiStatus_${Date.now()}">Streaming...</span>
+            </div>
+            <div class="response-body" id="geminiBody_${Date.now()}">
+                <span class="typing">Thinking</span>
+            </div>
+        `;
+
+        row.appendChild(claudePanel);
+        row.appendChild(geminiPanel);
+        block.appendChild(row);
+        container.appendChild(block);
+        container.scrollTop = container.scrollHeight;
+
+        const claudeBody = claudePanel.querySelector('.response-body');
+        const geminiBody = geminiPanel.querySelector('.response-body');
+        const claudeStatus = claudePanel.querySelector('.status');
+        const geminiStatus = geminiPanel.querySelector('.status');
+
+        // Track streaming state
+        isStreaming = true;
+        document.getElementById('sendBtn').disabled = true;
+        let claudeDone = false, geminiDone = false;
+        let claudeText = '', geminiText = '';
+
+        function checkDone() {
+            if (claudeDone && geminiDone) {
+                isStreaming = false;
+                document.getElementById('sendBtn').disabled = false;
+            }
+        }
+
+        // Clear previous listeners
+        ['claude-chunk', 'claude-done', 'claude-error',
+         'gemini-chunk', 'gemini-done', 'gemini-error'].forEach(ch => {
+            api.removeAllListeners(ch);
+        });
+
+        // Claude streaming
+        api.onClaudeChunk((chunk) => {
+            claudeText += chunk;
+            claudeBody.innerHTML = renderMarkdown(claudeText);
+            container.scrollTop = container.scrollHeight;
+        });
+
+        api.onClaudeDone(() => {
+            if (claudeDone) return;
+            claudeDone = true;
+            claudePanel.classList.remove('streaming');
+            claudeStatus.textContent = 'Done';
+            claudeStatus.classList.remove('streaming');
+            if (!claudeText) claudeBody.innerHTML = '<span style="color:var(--text-muted)">No response</span>';
+            chatHistory.claude.push({ role: 'user', content: text });
+            chatHistory.claude.push({ role: 'assistant', content: claudeText });
+            checkDone();
+        });
+
+        api.onClaudeError((msg) => {
+            claudeDone = true;
+            claudePanel.classList.remove('streaming');
+            claudeStatus.textContent = 'Error';
+            claudeStatus.classList.remove('streaming');
+            claudeBody.innerHTML = `<span style="color:#f87171">${escapeHtml(msg)}</span>`;
+            checkDone();
+        });
+
+        // Gemini streaming
+        api.onGeminiChunk((chunk) => {
+            geminiText += chunk;
+            geminiBody.innerHTML = renderMarkdown(geminiText);
+            container.scrollTop = container.scrollHeight;
+        });
+
+        api.onGeminiDone(() => {
+            if (geminiDone) return;
+            geminiDone = true;
+            geminiPanel.classList.remove('streaming');
+            geminiStatus.textContent = 'Done';
+            geminiStatus.classList.remove('streaming');
+            if (!geminiText) geminiBody.innerHTML = '<span style="color:var(--text-muted)">No response</span>';
+            chatHistory.gemini.push({ role: 'user', content: text });
+            chatHistory.gemini.push({ role: 'assistant', content: geminiText });
+            checkDone();
+        });
+
+        api.onGeminiError((msg) => {
+            geminiDone = true;
+            geminiPanel.classList.remove('streaming');
+            geminiStatus.textContent = 'Error';
+            geminiStatus.classList.remove('streaming');
+            geminiBody.innerHTML = `<span style="color:#f87171">${escapeHtml(msg)}</span>`;
+            checkDone();
+        });
+
+        // Fire API calls
+        if (settings.claudeKey) {
+            const messages = [...chatHistory.claude, { role: 'user', content: text }];
+            api.streamClaude({
+                apiKey: settings.claudeKey,
+                model: settings.claudeModel,
+                messages
+            });
+        } else {
+            claudeDone = true;
+            claudePanel.classList.remove('streaming');
+            claudeStatus.textContent = '';
+            claudeBody.innerHTML = '<span style="color:var(--text-muted)">未配置 API Key</span>';
+            checkDone();
+        }
+
+        if (settings.geminiKey) {
+            const contents = [...chatHistory.gemini, { role: 'user', content: text }].map(m => ({
+                role: m.role === 'assistant' ? 'model' : 'user',
+                parts: [{ text: m.content }]
+            }));
+            api.streamGemini({
+                apiKey: settings.geminiKey,
+                model: settings.geminiModel,
+                contents
+            });
+        } else {
+            geminiDone = true;
+            geminiPanel.classList.remove('streaming');
+            geminiStatus.textContent = '';
+            geminiBody.innerHTML = '<span style="color:var(--text-muted)">未配置 API Key</span>';
+            checkDone();
+        }
+    }
+
+    function escapeHtml(text) {
+        const div = document.createElement('div');
+        div.textContent = text;
+        return div.innerHTML;
+    }
+
+    function clearChat() {
+        chatHistory.claude = [];
+        chatHistory.gemini = [];
+        const container = document.getElementById('chatContainer');
+        container.innerHTML = `
+            <div class="welcome" id="welcome">
+                <div class="welcome-logo">GeClaude</div>
+                <p>输入一个问题，同时获取 Claude 和 Gemini 的回答<br>左右对比，选择最佳答案</p>
+                <div class="tips">
+                    <div class="tip-card" onclick="fillInput('用简单的语言解释量子计算的基本原理')">用简单的语言解释量子计算的基本原理</div>
+                    <div class="tip-card" onclick="fillInput('写一个 Python 快速排序算法并解释时间复杂度')">写一个 Python 快排并解释复杂度</div>
+                    <div class="tip-card" onclick="fillInput('对比 React 和 Vue 的优缺点')">对比 React 和 Vue 的优缺点</div>
+                </div>
+            </div>
+        `;
+    }
+
+    // Close modal on overlay click
+    document.getElementById('settingsModal').addEventListener('click', function(e) {
+        if (e.target === this) closeSettings();
+    });
+
+    // Init
+    updateModelTags();
+
+    // Auto open settings if no keys configured
+    const initSettings = loadSettings();
+    if (!initSettings.claudeKey && !initSettings.geminiKey) {
+        setTimeout(openSettings, 500);
+    }
+</script>
 
 </body>
 </html>

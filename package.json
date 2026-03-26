@@ -1,7 +1,7 @@
 {
   "name": "geclaude",
-  "version": "1.0.0",
-  "description": "Claude & Gemini 双栏对话桌面客户端",
+  "version": "2.0.0",
+  "description": "Claude & Gemini 双栏AI对比聊天工具",
   "main": "main.js",
   "scripts": {
     "start": "electron .",
